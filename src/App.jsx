@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   ArrowRight,
   ArrowDownRight,
@@ -16,6 +16,8 @@ import {
   processSteps,
 } from "./data/portfolioData.js";
 import "./App.css";
+import { Route, Routes } from "react-router-dom";
+import Work from "./pages/Work.jsx";
 
 function Button({ children, secondary = false, href = "#contact", onClick }) {
   return (
@@ -30,7 +32,15 @@ function Button({ children, secondary = false, href = "#contact", onClick }) {
   );
 }
 
-function ProjectScreen({ kind }) {
+function ProjectScreen({ kind, image, title }) {
+  if (image) {
+    return (
+      <div className="project-screen project-screen--image">
+        <img src={image} alt={title} className="project-screen-image" />
+      </div>
+    );
+  }
+
   if (kind === "analytics" || kind === "funnel") {
     return (
       <div className="project-screen analytics-screen">
@@ -126,7 +136,7 @@ function ProjectScreen({ kind }) {
   );
 }
 
-export default function App() {
+function HomePage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -150,8 +160,11 @@ export default function App() {
           </a>
 
           <div className={`nav-links ${menuOpen ? "open" : ""}`}>
-            <a href="#work" onClick={closeMenu}>
+            <a href="/work" onClick={closeMenu}>
               Work
+            </a>
+            <a href="#new" onClick={closeMenu}>
+              New
             </a>
             <a href="#services" onClick={closeMenu}>
               Services
@@ -192,7 +205,7 @@ export default function App() {
             customer experiences and improve eCommerce performance.
           </p>
           <div className="hero-actions">
-            <Button href="#work">View My Work</Button>
+            <Button href="/work">View My Work</Button>
             <Button secondary href="#contact">
               Let's Work Together
             </Button>
@@ -307,9 +320,16 @@ export default function App() {
         </div>
         <div className="project-grid">
           {projects.map((project) => (
-            <article className="project-card" key={project.number}>
+            <article
+              className="project-card"
+              key={`${project.number}-${project.title}`}
+            >
               <div className="project-visual">
-                <ProjectScreen kind={project.kind} />
+                <ProjectScreen
+                  kind={project.kind}
+                  image={project.image}
+                  title={project.title}
+                />
               </div>
               <div className="project-meta">
                 <span>{project.number}</span>
@@ -549,7 +569,7 @@ export default function App() {
           <p>Shopify Developer &amp; CRO Specialist</p>
         </div>
         <div className="footer-links">
-          <a href="#work">Work</a>
+          <a href="/work">Work</a>
           <a href="#services">Services</a>
           <a href="#about">About</a>
           <a href="#contact">Contact</a>
@@ -574,5 +594,14 @@ export default function App() {
         </div>
       </footer>
     </main>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/work" element={<Work />} />
+      <Route path="*" element={<HomePage />} />
+    </Routes>
   );
 }
