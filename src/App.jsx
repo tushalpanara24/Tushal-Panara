@@ -1,12 +1,12 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import {
   ArrowRight,
   ArrowDownRight,
   Check,
-  Menu,
-  X,
 } from "./components/Icons.jsx";
+import { SiteNav } from "./components/SiteNav.jsx";
 import {
+  about,
   tools,
   services,
   projects,
@@ -16,16 +16,21 @@ import {
   processSteps,
 } from "./data/portfolioData.js";
 import "./App.css";
-import { Route, Routes } from "react-router-dom";
+import { Link, Route, Routes, useLocation } from "react-router-dom";
 import Work from "./pages/Work.jsx";
 
 function Button({ children, secondary = false, href = "#contact", onClick }) {
+  const className = `button ${secondary ? "button-secondary" : ""}`;
+  if (href.startsWith("/") && !href.includes("#")) {
+    return (
+      <Link to={href} onClick={onClick} className={className}>
+        {children}
+        <ArrowRight size={16} />
+      </Link>
+    );
+  }
   return (
-    <a
-      href={href}
-      onClick={onClick}
-      className={`button ${secondary ? "button-secondary" : ""}`}
-    >
+    <a href={href} onClick={onClick} className={className}>
       {children}
       <ArrowRight size={16} />
     </a>
@@ -137,86 +142,111 @@ function ProjectScreen({ kind, image, title }) {
 }
 
 function HomePage() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 24);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const riseSelectors = [
+      "main > section:not(.hero) .section-label",
+      "main > section:not(.hero) h2",
+      ".intro-copy",
+      ".work-heading p",
+      ".service-row",
+      ".work-feature-body",
+      ".work-subcard",
+      ".work-archive-bar",
+      ".thinking > p",
+      ".stages > div",
+      ".metric-grid > div",
+      ".formula",
+      ".dark-heading p",
+      ".funnel > div",
+      ".about-copy",
+      ".skills-grid > div",
+      ".process-grid > div",
+      ".approach p",
+      ".contact-inner > div",
+      "main > footer",
+    ];
+    const clipSelectors = [
+      ".work-feature-visual",
+      ".work-subcard-visual",
+      ".portrait",
+    ];
+
+    const riseTargets = Array.from(
+      document.querySelectorAll(riseSelectors.join(", "))
+    );
+    const clipTargets = Array.from(
+      document.querySelectorAll(clipSelectors.join(", "))
+    );
+
+    if (!riseTargets.length && !clipTargets.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.setAttribute("data-visible", "true");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px" }
+    );
+
+    riseTargets.forEach((el) => {
+      el.classList.add("reveal");
+      const parent = el.parentElement;
+      if (parent && el.matches(".service-row, .work-subcard, .stages > div, .metric-grid > div, .funnel > div, .skills-grid > div, .process-grid > div")) {
+        const siblings = Array.from(parent.children);
+        const idx = siblings.indexOf(el);
+        el.style.transitionDelay = `${(idx % 4) * 80}ms`;
+      }
+      observer.observe(el);
+    });
+
+    clipTargets.forEach((el) => {
+      el.classList.add("reveal-clip");
+      observer.observe(el);
+    });
+
+    return () => observer.disconnect();
   }, []);
 
-  const closeMenu = () => setMenuOpen(false);
+  const featuredProjects = projects.filter((project) => project.featured);
+  const homeProjects =
+    featuredProjects.length > 0 ? featuredProjects : projects.slice(0, 4);
 
   return (
     <main>
       {/* Navigation */}
-      <nav className={`nav ${scrolled ? "nav-scrolled" : ""}`}>
-        <div className="nav-inner">
-          <a href="#top" className="wordmark" onClick={closeMenu}>
-            Tushal Panara
-          </a>
-
-          <div className={`nav-links ${menuOpen ? "open" : ""}`}>
-            <a href="/work" onClick={closeMenu}>
-              Work
-            </a>
-            <a href="#new" onClick={closeMenu}>
-              New
-            </a>
-            <a href="#services" onClick={closeMenu}>
-              Services
-            </a>
-            <a href="#about" onClick={closeMenu}>
-              About
-            </a>
-            <a href="#contact" onClick={closeMenu}>
-              Contact
-            </a>
-            <a href="#contact" className="nav-cta" onClick={closeMenu}>
-              Let's Talk <ArrowRight size={15} />
-            </a>
-          </div>
-
-          <button
-            className="menu-button"
-            aria-label="Toggle menu"
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            {menuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-      </nav>
+      <SiteNav />
 
       {/* Hero Section */}
       <section id="top" className="hero section-shell">
         <div className="hero-copy">
-          <p className="eyebrow">
+          <p className="eyebrow animate-rise">
             SHOPIFY DEVELOPMENT <span>·</span> CRO <span>·</span> ANALYTICS
           </p>
-          <h1>
+          <h1 className="animate-rise" style={{ animationDelay: "80ms" }}>
             I BUILD SHOPIFY EXPERIENCES THAT ARE{" "}
             <em>DESIGNED TO CONVERT.</em>
           </h1>
-          <p className="hero-lede">
+          <p className="hero-lede animate-rise" style={{ animationDelay: "160ms" }}>
             I build, optimize, and measure Shopify storefronts to create better
             customer experiences and improve eCommerce performance.
           </p>
-          <div className="hero-actions">
+          <div className="hero-actions animate-rise" style={{ animationDelay: "240ms" }}>
             <Button href="/work">View My Work</Button>
             <Button secondary href="#contact">
               Let's Work Together
             </Button>
           </div>
-          <p className="capabilities">
+          <p className="capabilities animate-rise" style={{ animationDelay: "320ms" }}>
             Shopify <span>·</span> Liquid <span>·</span> JavaScript <span>·</span>{" "}
             CRO <span>·</span> GA4 <span>·</span> GTM <span>·</span> Meta Pixel
           </p>
         </div>
 
-        <div className="hero-visual">
+        <div className="hero-visual animate-rise" style={{ animationDelay: "200ms" }}>
           <div className="hero-grid"></div>
           <div className="hero-browser">
             <div className="browser-bar">
@@ -259,6 +289,9 @@ function HomePage() {
           {tools.map((tool) => (
             <span key={tool}>{tool}</span>
           ))}
+        </div>
+        <div style={{ marginTop: "56px", display: "flex", justifyContent: "center" }}>
+          <Button href="/work">View All Projects</Button>
         </div>
       </section>
 
@@ -306,46 +339,168 @@ function HomePage() {
             </article>
           ))}
         </div>
+        <div style={{ marginTop: "56px", display: "flex", justifyContent: "center" }}>
+          <Button href="/work">View All Projects</Button>
+        </div>
       </section>
 
       {/* Work Section */}
       <section id="work" className="work section-shell">
         <div className="section-label">SELECTED WORK</div>
         <div className="work-heading">
-          <h2>A selection of Shopify, CRO, and analytics work.</h2>
+          <h2>
+            A selection of Shopify, CRO, and <em>analytics work.</em>
+          </h2>
           <p>
             Focused systems and storefront experiences built around the
             problems that matter.
           </p>
         </div>
-        <div className="project-grid">
-          {projects.map((project) => (
-            <article
-              className="project-card"
-              key={`${project.number}-${project.title}`}
-            >
-              <div className="project-visual">
-                <ProjectScreen
-                  kind={project.kind}
-                  image={project.image}
-                  title={project.title}
-                />
+
+        {homeProjects.length > 0 && (() => {
+          const [leadProject, ...restProjects] = homeProjects;
+          const leadLive = leadProject.liveUrl || leadProject.url || leadProject.link;
+          const [leadTitleMain, leadTitleSub] = leadProject.title.split(" – ");
+          const leadTags = leadProject.tags
+            .split("/")
+            .map((t) => t.trim())
+            .filter(Boolean);
+
+          return (
+            <div className="work-showcase">
+              {/* Lead Featured Project */}
+              <article className="work-feature">
+                <div className="work-feature-visual">
+                  <div className="work-frame">
+                    <ProjectScreen
+                      kind={leadProject.kind}
+                      image={leadProject.image}
+                      title={leadProject.title}
+                    />
+                  </div>
+                </div>
+                <div className="work-feature-body">
+                  <div className="work-kicker">
+                    <span>{leadProject.number}</span>
+                    <i></i>
+                    <span>{leadProject.category}</span>
+                  </div>
+                  <h3>
+                    {leadTitleMain}
+                    {leadTitleSub && <em>{leadTitleSub}</em>}
+                  </h3>
+                  <p>{leadProject.description}</p>
+                  <div className="work-tags">
+                    {leadTags.map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
+                  </div>
+                  <div className="work-feature-actions">
+                    {leadLive ? (
+                      <a
+                        href={leadLive}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="work-action-link"
+                      >
+                        <span>View Live Site</span>
+                        <i>
+                          <ArrowRight size={15} />
+                        </i>
+                      </a>
+                    ) : (
+                      <Link to="/work" className="work-action-link">
+                        <span>View in Archive</span>
+                        <i>
+                          <ArrowRight size={15} />
+                        </i>
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </article>
+
+              {/* Secondary Selected Projects */}
+              {restProjects.length > 0 && (
+                <div className="work-subgrid">
+                  {restProjects.map((project) => {
+                    const liveUrl = project.liveUrl || project.url || project.link;
+                    const [titleMain, titleSub] = project.title.split(" – ");
+                    const tagList = project.tags
+                      .split("/")
+                      .map((t) => t.trim())
+                      .filter(Boolean)
+                      .slice(0, 3);
+
+                    return (
+                      <article
+                        className="work-subcard"
+                        key={`${project.number}-${project.title}`}
+                      >
+                        <div className="work-subcard-visual">
+                          <div className="work-frame">
+                            <ProjectScreen
+                              kind={project.kind}
+                              image={project.image}
+                              title={project.title}
+                            />
+                          </div>
+                        </div>
+                        <div className="work-subcard-body">
+                          <div className="work-kicker">
+                            <span>{project.category}</span>
+                          </div>
+                          <h3>
+                            {titleMain}
+                            {titleSub && <em>{titleSub}</em>}
+                          </h3>
+                          <p>{project.description}</p>
+                        </div>
+                        <div className="work-subcard-foot">
+                          <div className="work-tags">
+                            {tagList.map((tag) => (
+                              <span key={tag}>{tag}</span>
+                            ))}
+                          </div>
+                          {liveUrl ? (
+                            <a
+                              href={liveUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="work-inline-link"
+                            >
+                              Live Site <ArrowRight size={14} />
+                            </a>
+                          ) : (
+                            <Link to="/work" className="work-inline-link">
+                              Explore <ArrowRight size={14} />
+                            </Link>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Archive CTA Bar */}
+              <div className="work-archive-bar">
+                <div>
+                  <small>COMPLETE PORTFOLIO</small>
+                  <strong>
+                    Explore all {projects.length} Shopify, CRO &amp; Analytics projects.
+                  </strong>
+                </div>
+                <Link to="/work" className="work-archive-btn">
+                  <span>View All Work</span>
+                  <i>
+                    <ArrowRight size={16} />
+                  </i>
+                </Link>
               </div>
-              <div className="project-meta">
-                <span>{project.number}</span>
-                <span>{project.category}</span>
-              </div>
-              <h3>{project.title}</h3>
-              <p>{project.description}</p>
-              <div className="project-foot">
-                <small>{project.tags}</small>
-                <a href="#contact">
-                  View Case Study <ArrowRight size={14} />
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
+            </div>
+          );
+        })()}
       </section>
 
       {/* Thinking Section */}
@@ -368,6 +523,9 @@ function HomePage() {
             </div>
           ))}
         </div>
+        <div style={{ marginTop: "56px", display: "flex", justifyContent: "center" }}>
+          <Button href="/work">View All Projects</Button>
+        </div>
       </section>
 
       {/* Measure Section */}
@@ -378,8 +536,7 @@ function HomePage() {
           <div className="metric-grid">
             {metrics.map((metric) => (
               <div key={metric.title}>
-                <span>↗</span>
-                <h3>{metric.title}</h3>
+                <h3><span>↗</span>{metric.title}</h3>
                 <p>{metric.description}</p>
               </div>
             ))}
@@ -440,7 +597,11 @@ function HomePage() {
         <div className="section-label">ABOUT TUSHAL</div>
         <div className="about-layout">
           <div className="portrait">
-            <div className="portrait-mark">TP</div>
+            {/* <div className="portrait-mark">TP</div> */}
+            <img
+              src={about.image}
+              alt="Tushal Panara - Shopify Developer"
+            />
             <span>
               Shopify
               <br />
@@ -452,8 +613,9 @@ function HomePage() {
           <div className="about-copy">
             <h2>Good eCommerce work lives between craft and evidence.</h2>
             <p>
-              I'm Tushal Panara, a Shopify Developer and CRO Specialist focused
-              on building and improving eCommerce experiences.
+              I'm Tushal Panara, a Shopify Developer focused on building and
+              improving eCommerce experiences through development, conversion
+              optimization, and performance improvements.
             </p>
             <p>
               My work sits between development, user experience, analytics, and
@@ -475,10 +637,10 @@ function HomePage() {
                 <small>Focus</small>
                 <strong>Shopify · CRO · Analytics</strong>
               </div>
-              <div>
+              {/* <div>
                 <small>Working with</small>
                 <strong>eCommerce Brands · Agencies · Founders</strong>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
@@ -499,6 +661,9 @@ function HomePage() {
             </div>
           ))}
         </div>
+        <div style={{ marginTop: "56px", display: "flex", justifyContent: "center" }}>
+          <Button href="/work">View All Projects</Button>
+        </div>
       </section>
 
       {/* Process Section */}
@@ -508,11 +673,13 @@ function HomePage() {
         <div className="process-grid">
           {processSteps.map((step) => (
             <div key={step.number}>
-              <span>{step.number}</span>
-              <h3>{step.title}</h3>
+              <h3><span>{step.number}</span>{step.title}</h3>
               <p>{step.description}</p>
             </div>
           ))}
+        </div>
+        <div style={{ marginTop: "56px", display: "flex", justifyContent: "center" }}>
+          <Button href="/work">View All Projects</Button>
         </div>
       </section>
 
@@ -546,12 +713,8 @@ function HomePage() {
             </p>
           </div>
           <div className="contact-actions">
-            <Button href="mailto:contact@tushalpanara.com">
-              Start a Project
-            </Button>
             <Button
-              secondary
-              href="mailto:contact@tushalpanara.com"
+              href="mailto:tushalpanara@gmail.com?subject=Project%20Inquiry"
             >
               Email Me
             </Button>
@@ -566,26 +729,21 @@ function HomePage() {
           <a href="#top" className="wordmark">
             Tushal Panara
           </a>
-          <p>Shopify Developer &amp; CRO Specialist</p>
+          <p>Shopify Developer &amp; CRO</p>
         </div>
         <div className="footer-links">
-          <a href="/work">Work</a>
+          <Link to="/work">Work</Link>
           <a href="#services">Services</a>
           <a href="#about">About</a>
           <a href="#contact">Contact</a>
         </div>
         <div className="footer-social">
-          <a href="https://linkedin.com" target="_blank" rel="noreferrer">
-            LinkedIn
+          <a href="tel:+919925239477">
+            +91 99252 39477
           </a>
-          <a href="https://github.com" target="_blank" rel="noreferrer">
-            GitHub
-          </a>
-          <a href="https://upwork.com" target="_blank" rel="noreferrer">
-            Upwork
-          </a>
-          <a href="https://fiverr.com" target="_blank" rel="noreferrer">
-            Fiverr
+
+          <a href="mailto:tushalpanara@gmail.com">
+            tushalpanara@gmail.com
           </a>
         </div>
         <div className="footer-bottom">
@@ -597,11 +755,35 @@ function HomePage() {
   );
 }
 
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const id = hash.slice(1);
+      const scrollToTarget = () => {
+        const target = document.getElementById(id);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth" });
+        }
+      };
+      const frame = requestAnimationFrame(scrollToTarget);
+      return () => cancelAnimationFrame(frame);
+    }
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
+
+  return null;
+}
+
 export default function App() {
   return (
-    <Routes>
-      <Route path="/work" element={<Work />} />
-      <Route path="*" element={<HomePage />} />
-    </Routes>
+    <>
+      <ScrollManager />
+      <Routes>
+        <Route path="/work" element={<Work />} />
+        <Route path="*" element={<HomePage />} />
+      </Routes>
+    </>
   );
 }
