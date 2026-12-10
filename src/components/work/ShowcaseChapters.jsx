@@ -41,7 +41,7 @@ export function CinematicChapter({ item, total, onView }) {
       </Reveal>
 
       <Reveal delay={120} className="mt-8 grid grid-cols-1 gap-6 md:mt-10 md:grid-cols-12 md:gap-10">
-        <p className="text-lg leading-relaxed text-pretty md:col-span-6">{project.description}</p>
+        <p className="text-lg leading-relaxed text-pretty md:col-span-6 text-muted-foreground">{project.description}</p>
         <TagList tags={project.tagList} className="md:col-span-4 md:col-start-9" />
         <div className="md:hidden">
           <ViewButton onClick={onView} title={project.title} />
