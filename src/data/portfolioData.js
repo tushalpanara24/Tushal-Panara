@@ -204,7 +204,7 @@ export const projects = [
     tags: "Next.js / React / JavaScript / Playwright / GTM / GA4 / Meta Pixel",
     kind: "analytics",
     image: "https://cdn.shopify.com/s/files/1/0830/9820/6242/files/E-commerce_Tracking_Audit_Testing_Platform.png?v=1796787500",
-    liveUrl: "https://signal-audit-kappa.vercel.app/",
+    liveUrl: "https://signal-audit-two.vercel.app/",
   },
   {
     number: "12",
